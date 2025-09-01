@@ -11,14 +11,24 @@ const path = ".";
 const map = new Map<string, string>();
 
 function shouldIgnore(filename: string) {
-  return filename.includes(".git") || filename.includes("node_modules");
+  return (
+    filename.includes(".git") ||
+    filename.includes("node_modules") ||
+    filename.includes(".exe")
+  );
 }
 
-async function onFileChange(event: WatchEventType, filename: string | null) {
-  if (filename == null) {
+async function onFileChange(
+  event: WatchEventType,
+  uglyFilename: string | null
+) {
+  if (uglyFilename == null) {
     console.log(`filename is null. event: ${event}`);
     return;
   }
+
+  const filename = uglyFilename.replaceAll("\\", "/").replaceAll("//", "/");
+
   if (shouldIgnore(filename)) {
     return;
   }

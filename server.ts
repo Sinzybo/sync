@@ -28,7 +28,11 @@ export function startServer() {
 
     const items = await readdir(folder, { recursive: true });
     const rightItems = items.filter((c) => {
-      return !c.startsWith("node_modules") && !c.startsWith(".git");
+      return (
+        !c.startsWith("node_modules") &&
+        !c.startsWith(".git") &&
+        !c.includes(".exe")
+      );
     });
 
     const itemFiles = (

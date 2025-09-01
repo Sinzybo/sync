@@ -40,7 +40,16 @@ export async function writeFileRecursively(filename: string, file: string) {
   const makeFolders = filename.split("/");
   makeFolders.pop();
   const str = makeFolders.join("/");
-  await mkdir(str, { recursive: true });
+
+  if (str) {
+    await mkdir(str, { recursive: true });
+  }
+
+  const stats = await stat(filename);
+
+  if (stats.isDirectory()) {
+    return;
+  }
 
   await Bun.write(filename, file);
 }
