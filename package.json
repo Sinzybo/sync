@@ -1,0 +1,14 @@
+{
+  "name": "sync",
+  "module": "index.ts",
+  "type": "module",
+  "scripts": {
+    "compile": "bun build index.ts --compile --outfile sync"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5.0.0"
+  }
+}

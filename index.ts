@@ -1,0 +1,37 @@
+import { watch, type WatchEventType, stat } from "fs";
+import { getHash, getIP, readFile, } from "./utils";
+import { startServer } from "./server";
+import { startClient } from "./client";
+
+const ip = getIP()
+
+const socket = ip ? startClient(ip) : startServer()
+
+const path = "./";
+const map = new Map<string, string>();
+
+async function onFileChange(event: WatchEventType, filename: string | null) {
+  if (filename == null) {
+    console.log(`filename is null. event: ${event}`);
+    return;
+  }
+
+  const filePath = `${path}/${filename}`;
+
+  const existingHash = map.get(filePath);
+  const newHash = await getHash(filePath);
+
+  if (existingHash === newHash) {
+    return;
+  } else {
+    map.set(filePath, newHash);
+    console.log(newHash);
+
+    socket.send({
+      filename: filename,
+      file: await readFile(filePath)
+    })
+  }
+}
+
+watch(path, { recursive: true }, onFileChange);
