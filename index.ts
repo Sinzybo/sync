@@ -1,18 +1,25 @@
 import { watch, type WatchEventType, stat } from "fs";
-import { getHash, getIP, readFile, } from "./utils";
+import { getHash, getIP, readFile } from "./utils";
 import { startServer } from "./server";
 import { startClient } from "./client";
 
-const ip = getIP()
+const ip = getIP();
 
-const socket = ip ? startClient(ip) : startServer()
+const socket = ip ? startClient(ip) : startServer();
 
-const path = "./";
+const path = ".";
 const map = new Map<string, string>();
+
+function shouldIgnore(filename: string) {
+  return filename.includes(".git") || filename.includes("node_modules");
+}
 
 async function onFileChange(event: WatchEventType, filename: string | null) {
   if (filename == null) {
     console.log(`filename is null. event: ${event}`);
+    return;
+  }
+  if (shouldIgnore(filename)) {
     return;
   }
 
@@ -29,8 +36,8 @@ async function onFileChange(event: WatchEventType, filename: string | null) {
 
     socket.send({
       filename: filename,
-      file: await readFile(filePath)
-    })
+      file: await readFile(filePath),
+    });
   }
 }
 

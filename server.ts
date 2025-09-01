@@ -1,7 +1,7 @@
 import { file, type ServerWebSocket } from "bun";
 import { readdir, stat } from "fs/promises";
 import { readFile, writeFileRecursively } from "./utils";
-const folder = "./";
+const folder = ".";
 
 function onClose(ws: ServerWebSocket) {
   ws.unsubscribe("global");
@@ -28,7 +28,7 @@ export function startServer() {
 
     const items = await readdir(folder, { recursive: true });
     const rightItems = items.filter((c) => {
-      return !c.startsWith("node_modules");
+      return !c.startsWith("node_modules") && !c.startsWith(".git");
     });
 
     const itemFiles = (
@@ -36,7 +36,7 @@ export function startServer() {
         rightItems.map(async (fileOrFolder) => {
           const stats = await stat(fileOrFolder);
 
-          if (!stats.isDirectory()) {
+          if (stats.isDirectory()) {
             return null;
           }
 
@@ -56,12 +56,16 @@ export function startServer() {
     );
   }
 
-  function onMessage(
+  async function onMessage(
     ws: ServerWebSocket,
     message: string | Buffer<ArrayBufferLike>
   ) {
-    console.log(ws, message);
-    server.publish("global", "nigga");
+    if (typeof message !== "string") {
+      return;
+    }
+    const json = JSON.parse(message);
+
+    await writeFileRecursively(json.filename, json.file);
   }
 
   return {

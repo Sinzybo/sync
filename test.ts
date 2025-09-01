@@ -1,15 +1,23 @@
+import { stat } from "fs/promises";
+import { readdir } from "fs/promises";
+import { readFile } from "./utils";
 
+const items = await readdir("./", { recursive: true });
+const rightItems = items.filter((c) => {
+  return !c.startsWith("node_modules") && !c.startsWith(".git");
+});
 
-const filename = "src/nika/saba/app.ts"
+const itemFiles = (
+  await Promise.all(
+    rightItems.map(async (fileOrFolder) => {
+      const stats = await stat(fileOrFolder);
 
-const a = filename.split("/")
+      if (stats.isDirectory()) {
+        return null;
+      }
 
-a.pop()
-
-const str = a.join("/")
-
-
-
-
-
-console.log(str)
+      return { file: await readFile(fileOrFolder), filename: fileOrFolder };
+    })
+  )
+).filter((c) => c !== null);
+await Bun.write("saba", JSON.stringify(itemFiles));

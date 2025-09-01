@@ -6,7 +6,7 @@
     "compile": "bun build index.ts --compile --outfile sync"
   },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "^1.2.21"
   },
   "peerDependencies": {
     "typescript": "^5.0.0"
